@@ -14,11 +14,9 @@ sys.path.insert(0, str(ROOT))
 from personalization.service import personalize
 from ai_model.nlp_preprocessing import preprocess_text
 
-
 app = FastAPI(
     title="Federated Meta-Learning AI Assistant API"
 )
-
 
 MODEL_PATH = ROOT / "ai_model" / "models" / "ai_model.pkl"
 INTENTS_PATH = ROOT / "ai_model" / "intents.json"
@@ -29,56 +27,44 @@ vectorizer = model_data["vectorizer"]
 pattern_vectors = model_data["pattern_vectors"]
 intent_tags = model_data["intent_tags"]
 
-
 with open(INTENTS_PATH, "r", encoding="utf-8") as f:
     intents_data = json.load(f)
-
 
 responses = {}
 
 for intent in intents_data["intents"]:
     responses[intent["tag"]] = intent.get("responses", [])
 
+KNOWN_INTENTS = {
+    "greeting",
+    "reminder",
+    "planning"
+}
 
-general_answers = {
-    "mumbai": "Mumbai is a major city in Maharashtra, India. It is located on the west coast of India and is the capital of Maharashtra.",
-    "pune": "Pune is a major city in Maharashtra, India. It is known as an important educational and IT hub.",
-    "india": "India is a country in South Asia. Its capital is New Delhi.",
-    "maharashtra": "Maharashtra is a state in western India. Its capital is Mumbai and its winter capital is Nagpur.",
-    "delhi": "New Delhi is the capital of India.",
-    "python": "Python is a popular programming language used for web development, data science, artificial intelligence, automation, and many other applications.",
-    "artificial intelligence": "Artificial Intelligence, or AI, is a field of computer science that enables computers to perform tasks that normally require human intelligence."
+VALID_PREFERENCES = {
+    "Balanced",
+    "Concise",
+    "Detailed",
+    "Step-by-step",
+    "Technical"
 }
 
 
-def get_general_answer(user_message):
-    text = user_message.lower().strip()
+def ask_ollama(user_message, preference="Balanced"):
 
-    if "mumbai" in text:
-        return general_answers["mumbai"]
+    preference_instructions = {
+        "Balanced": "Give a balanced and clear answer.",
+        "Concise": "Give a short and concise answer.",
+        "Detailed": "Give a detailed explanation with examples.",
+        "Step-by-step": "Explain using numbered steps.",
+        "Technical": "Give a technically accurate explanation."
+    }
 
-    if "pune" in text:
-        return general_answers["pune"]
+    instruction = preference_instructions.get(
+        preference,
+        preference_instructions["Balanced"]
+    )
 
-    if "india" in text:
-        return general_answers["india"]
-
-    if "maharashtra" in text:
-        return general_answers["maharashtra"]
-
-    if "delhi" in text:
-        return general_answers["delhi"]
-
-    if "python" in text:
-        return general_answers["python"]
-
-    if "artificial intelligence" in text or text == "ai":
-        return general_answers["artificial intelligence"]
-
-    return None
-
-
-def ask_ollama(user_message):
     try:
         response = requests.post(
             "http://localhost:11434/api/chat",
@@ -87,7 +73,11 @@ def ask_ollama(user_message):
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You are a helpful AI assistant. Answer questions clearly and accurately."
+                        "content": (
+                            "You are a helpful AI assistant. "
+                            "Answer accurately and clearly. "
+                            + instruction
+                        )
                     },
                     {
                         "role": "user",
@@ -103,10 +93,7 @@ def ask_ollama(user_message):
 
         data = response.json()
 
-        if "message" in data and "content" in data["message"]:
-            return data["message"]["content"]
-
-        return "I could not generate an answer."
+        return data["message"]["content"]
 
     except requests.exceptions.Timeout:
         return "The AI model is taking longer than expected. Please try again."
@@ -120,6 +107,7 @@ def ask_ollama(user_message):
 
 class ChatRequest(BaseModel):
     message: str
+    preference: str = "Balanced"
 
 
 @app.get("/")
@@ -135,7 +123,7 @@ def health():
         "status": "healthy",
         "ai_model": "loaded",
         "personalization": "loaded",
-        "ollama": "connected"
+        "ollama": "configured"
     }
 
 
@@ -143,12 +131,16 @@ def health():
 def chat(request: ChatRequest):
 
     user_message = request.message.strip()
+    preference = request.preference
 
     if not user_message:
         return {
             "user_message": user_message,
             "response": "Please enter a message."
         }
+
+    if preference not in VALID_PREFERENCES:
+        preference = "Balanced"
 
     processed_text = preprocess_text(user_message)
 
@@ -158,42 +150,45 @@ def chat(request: ChatRequest):
 
     best_index = similarities.argmax()
 
-    best_score = similarities[0, best_index]
+    best_score = float(similarities[0, best_index])
 
     intent = intent_tags[best_index]
 
-
-    if best_score >= 0.25:
+    if best_score >= 0.25 and intent in KNOWN_INTENTS:
 
         intent_responses = responses.get(intent, [])
 
-        if intent_responses:
+        if intent_responses and preference == "Balanced":
             response = random.choice(intent_responses)
         else:
-            response = ask_ollama(user_message)
+            response = ask_ollama(
+                user_message,
+                preference
+            )
 
     else:
 
-        response = get_general_answer(user_message)
+        response = ask_ollama(
+            user_message,
+            preference
+        )
 
-        if response is None:
-            response = ask_ollama(user_message)
-
-
-    if response is None:
-        response = "Sorry, I could not generate an answer right now."
-
+        intent = "general_qa"
 
     return {
         "user_message": user_message,
         "intent": intent,
-        "confidence": float(best_score),
+        "confidence": best_score,
+        "preference": preference,
         "response": response
     }
 
 
 class FeedbackItem(BaseModel):
-    features: list[float] = Field(min_length=8, max_length=8)
+    features: list[float] = Field(
+        min_length=8,
+        max_length=8
+    )
     liked: int = Field(ge=0, le=1)
 
 

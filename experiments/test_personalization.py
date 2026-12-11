@@ -1,11 +1,14 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 import torch
-from pathlib import Path
 
 from meta_learning.preference_model import PreferenceMLP
 from meta_learning.maml import MAML
 
-ROOT = Path(__file__).resolve().parents[1]
 MODEL_PATH = ROOT / "models" / "preference_maml.pt"
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -22,11 +25,6 @@ maml = MAML(
 maml.load(MODEL_PATH)
 model.eval()
 
-# New user's response preferences.
-# Features:
-# concise, detailed, examples, formal,
-# friendly, technical, step_by_step, bullet_points
-
 support_x = torch.tensor([
     [0.9, 0.1, 0.2, 0.2, 0.9, 0.3, 0.8, 0.9],
     [0.8, 0.2, 0.1, 0.2, 0.8, 0.2, 0.9, 0.8],
@@ -34,9 +32,10 @@ support_x = torch.tensor([
     [0.9, 0.1, 0.1, 0.8, 0.2, 0.9, 0.2, 0.2],
 ], dtype=torch.float32, device=device)
 
-# 1 = liked, 0 = disliked
 support_y = torch.tensor(
-    [1, 1, 1, 0], dtype=torch.float32, device=device
+    [1, 1, 1, 0],
+    dtype=torch.float32,
+    device=device
 )
 
 query_x = torch.tensor([
