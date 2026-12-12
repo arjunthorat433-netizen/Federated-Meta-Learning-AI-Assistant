@@ -4,18 +4,12 @@ from datetime import datetime
 
 API_URL = "http://127.0.0.1:8000"
 
-
-# PAGE CONFIGURATION
-
 st.set_page_config(
     page_title="Federated AI Assistant",
     page_icon="🤖",
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
-
-# PROFESSIONAL LIGHT THEME
 
 st.markdown("""
 <style>
@@ -81,7 +75,6 @@ html, body, [class*="css"] {
 
 .stButton > button:hover {
     background-color: #1d4ed8 !important;
-    color: #ffffff !important;
 }
 
 .info-card {
@@ -97,46 +90,41 @@ html, body, [class*="css"] {
     border: 1px solid #e2e8f0;
     border-radius: 12px;
 }
-
-[data-testid="stChatInput"] {
-    background-color: #ffffff;
-}
-
 </style>
 """, unsafe_allow_html=True)
 
 
 # SESSION STATE
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+defaults = {
+    "messages": [],
+    "feedback_count": 0,
+    "recommended_preference": None,
+    "recommendation_scores": {},
+    "recommendation_count": 0,
+    "use_recommendation": False
+}
 
-if "feedback_count" not in st.session_state:
-    st.session_state.feedback_count = 0
+for key, value in defaults.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
 
 
-# BACKEND CONNECTION
+# API FUNCTIONS
 
 def check_backend():
-
     try:
         response = requests.get(
             f"{API_URL}/health",
             timeout=5
         )
-
         return response.status_code == 200
-
     except requests.RequestException:
         return False
 
 
-# FEEDBACK FUNCTION
-
 def send_feedback(message, response, preference, liked):
-
     try:
-
         result = requests.post(
             f"{API_URL}/feedback",
             json={
@@ -145,18 +133,50 @@ def send_feedback(message, response, preference, liked):
                 "preference": preference,
                 "liked": liked
             },
-            timeout=10
+            timeout=15
         )
 
         result.raise_for_status()
-
-        return True
+        return result.json()
 
     except requests.RequestException as error:
-
         st.error(f"Feedback Error: {error}")
+        return None
 
-        return False
+
+def get_personalization():
+    try:
+        response = requests.get(
+            f"{API_URL}/personalize-from-feedback",
+            timeout=60
+        )
+
+        response.raise_for_status()
+        return response.json()
+
+    except requests.RequestException as error:
+        st.error(f"Personalization Error: {error}")
+        return None
+
+
+def get_chat_response(message, preference):
+    try:
+        response = requests.post(
+            f"{API_URL}/chat",
+            json={
+                "message": message,
+                "preference": preference
+            },
+            timeout=300
+        )
+
+        response.raise_for_status()
+        return response.json()
+
+    except requests.RequestException as error:
+        return {
+            "response": f"Backend connection error: {error}"
+        }
 
 
 # SIDEBAR
@@ -212,26 +232,20 @@ if page == "Dashboard":
 
     col1, col2, col3 = st.columns(3)
 
-    with col1:
+    col1.metric(
+        "Total Chat Messages",
+        len(st.session_state.messages)
+    )
 
-        st.metric(
-            "Total Chat Messages",
-            len(st.session_state.messages)
-        )
+    col2.metric(
+        "Feedback Submitted",
+        st.session_state.feedback_count
+    )
 
-    with col2:
-
-        st.metric(
-            "Feedback Submitted",
-            st.session_state.feedback_count
-        )
-
-    with col3:
-
-        st.metric(
-            "Backend Status",
-            "Online" if backend_status else "Offline"
-        )
+    col3.metric(
+        "Backend Status",
+        "Online" if backend_status else "Offline"
+    )
 
     st.markdown("---")
 
@@ -240,7 +254,6 @@ if page == "Dashboard":
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("""
         <div class="info-card">
             <h3>🤖 AI Assistant</h3>
@@ -249,18 +262,16 @@ if page == "Dashboard":
         """, unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
         <div class="info-card">
             <h3>🧠 Personalization</h3>
-            <p>Collect user feedback for future preference adaptation.</p>
+            <p>MAML-based preference recommendation.</p>
         </div>
         """, unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
 
     with col1:
-
         st.markdown("""
         <div class="info-card">
             <h3>🌐 Federated Learning</h3>
@@ -269,11 +280,10 @@ if page == "Dashboard":
         """, unsafe_allow_html=True)
 
     with col2:
-
         st.markdown("""
         <div class="info-card">
             <h3>👍 User Feedback</h3>
-            <p>Submit Like and Dislike feedback on AI responses.</p>
+            <p>Like and Dislike AI responses.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -310,14 +320,26 @@ elif page == "AI Assistant":
         st.write("")
 
         if st.button("Clear Chat", use_container_width=True):
-
             st.session_state.messages = []
-
             st.rerun()
 
-    st.markdown("---")
+    if st.session_state.recommended_preference:
 
-    # DISPLAY CHAT HISTORY
+        use_recommendation = st.checkbox(
+            "Use MAML Recommended Preference",
+            value=st.session_state.use_recommendation
+        )
+
+        st.session_state.use_recommendation = use_recommendation
+
+        if use_recommendation:
+            response_style = st.session_state.recommended_preference
+
+            st.info(
+                f"Using MAML recommendation: {response_style}"
+            )
+
+    st.markdown("---")
 
     for index, message in enumerate(st.session_state.messages):
 
@@ -340,21 +362,20 @@ elif page == "AI Assistant":
                                 key=f"like_{index}"
                             ):
 
-                                success = send_feedback(
+                                result = send_feedback(
                                     message["user_message"],
                                     message["content"],
                                     message["preference"],
                                     1
                                 )
 
-                                if success:
+                                if result:
 
                                     message["feedback_sent"] = True
-
                                     st.session_state.feedback_count += 1
 
                                     st.success(
-                                        "Thank you! Feedback submitted."
+                                        "Like feedback submitted!"
                                     )
 
                                     st.rerun()
@@ -366,30 +387,26 @@ elif page == "AI Assistant":
                                 key=f"dislike_{index}"
                             ):
 
-                                success = send_feedback(
+                                result = send_feedback(
                                     message["user_message"],
                                     message["content"],
                                     message["preference"],
                                     0
                                 )
 
-                                if success:
+                                if result:
 
                                     message["feedback_sent"] = True
-
                                     st.session_state.feedback_count += 1
 
                                     st.success(
-                                        "Feedback submitted."
+                                        "Dislike feedback submitted!"
                                     )
 
                                     st.rerun()
 
                     else:
-
                         st.caption("✓ Feedback submitted")
-
-    # CHAT INPUT
 
     user_message = st.chat_input("Ask anything...")
 
@@ -401,39 +418,21 @@ elif page == "AI Assistant":
         })
 
         with st.chat_message("user"):
-
             st.markdown(user_message)
 
         with st.chat_message("assistant"):
 
             with st.spinner("AI is thinking..."):
 
-                try:
+                result = get_chat_response(
+                    user_message,
+                    response_style
+                )
 
-                    response = requests.post(
-                        f"{API_URL}/chat",
-                        json={
-                            "message": user_message,
-                            "preference": response_style
-                        },
-                        timeout=300
-                    )
-
-                    response.raise_for_status()
-
-                    result = response.json()
-
-                    ai_response = result.get(
-                        "response",
-                        result.get("message", str(result))
-                    )
-
-                except requests.RequestException as error:
-
-                    ai_response = (
-                        "Unable to connect to the AI backend. "
-                        f"Please check the backend server. Error: {error}"
-                    )
+                ai_response = result.get(
+                    "response",
+                    "No response received."
+                )
 
             st.markdown(ai_response)
 
@@ -457,7 +456,7 @@ elif page == "Personalization":
         unsafe_allow_html=True
     )
 
-    st.caption("User preference and feedback management")
+    st.caption("MAML-based User Preference Adaptation")
 
     st.markdown("---")
 
@@ -472,27 +471,97 @@ elif page == "Personalization":
     ]
 
     for style in styles:
-
-        st.markdown(f"✓ {style}")
+        st.write(f"✓ {style}")
 
     st.markdown("---")
 
-    st.subheader("Feedback System")
-
-    st.info(
-        "Like and Dislike feedback collection is integrated "
-        "with the backend."
-    )
+    st.subheader("Feedback Statistics")
 
     st.metric(
         "Feedback Submitted This Session",
         st.session_state.feedback_count
     )
 
-    st.warning(
-        "Automatic MAML-based preference adaptation is still "
-        "under development. Feedback is currently being stored "
-        "for future personalization."
+    st.markdown("---")
+
+    st.subheader("MAML Preference Recommendation")
+
+    st.write(
+        "Use collected feedback to calculate personalized preference scores."
+    )
+
+    if st.button(
+        "Generate MAML Recommendation",
+        use_container_width=True
+    ):
+
+        with st.spinner("MAML is adapting to user feedback..."):
+
+            result = get_personalization()
+
+        if result:
+
+            if result.get("status") == "success":
+
+                st.session_state.recommended_preference = (
+                    result["recommended_preference"]
+                )
+
+                st.session_state.recommendation_scores = (
+                    result["scores"]
+                )
+
+                st.session_state.recommendation_count = (
+                    result["feedback_count"]
+                )
+
+                st.success(
+                    "MAML Recommendation Generated Successfully!"
+                )
+
+            elif result.get("status") == "not_ready":
+
+                st.warning(result.get("message"))
+
+            else:
+
+                st.error(result)
+
+    if st.session_state.recommended_preference:
+
+        st.markdown("---")
+
+        st.success(
+            f"Recommended Preference: "
+            f"{st.session_state.recommended_preference}"
+        )
+
+        st.subheader("Preference Scores")
+
+        for name, score in (
+            st.session_state.recommendation_scores.items()
+        ):
+
+            st.write(f"**{name}** — {score:.4f}")
+
+            st.progress(
+                max(0.0, min(1.0, float(score)))
+            )
+
+        st.caption(
+            f"Based on {st.session_state.recommendation_count} feedback records."
+        )
+
+        st.info(
+            "Open AI Assistant and enable "
+            "'Use MAML Recommended Preference' to apply it."
+        )
+
+    st.markdown("---")
+
+    st.caption(
+        "MAML recommendation is based on the available feedback "
+        "and the trained meta-learning model."
     )
 
 
@@ -545,9 +614,7 @@ elif page == "Federated Learning":
 
                 response = requests.post(
                     f"{API_URL}/federated-predict",
-                    json={
-                        "features": features
-                    },
+                    json={"features": features},
                     timeout=30
                 )
 
@@ -564,7 +631,7 @@ elif page == "Federated Learning":
         except requests.RequestException as error:
 
             st.error(
-                f"Prediction failed. Check backend connection. {error}"
+                f"Prediction failed: {error}"
             )
 
     st.markdown("---")
