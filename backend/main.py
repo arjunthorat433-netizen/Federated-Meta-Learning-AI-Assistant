@@ -5,6 +5,8 @@ from pathlib import Path
 
 import requests
 import joblib
+import torch
+
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
@@ -13,16 +15,15 @@ sys.path.insert(0, str(ROOT))
 
 from personalization.service import personalize
 from ai_model.nlp_preprocessing import preprocess_text
+from federated_learning.model import FederatedModel
 
-app = FastAPI(
-    title="Federated Meta-Learning AI Assistant API"
-)
+app = FastAPI(title="Federated Meta-Learning AI Assistant API")
 
 MODEL_PATH = ROOT / "ai_model" / "models" / "ai_model.pkl"
 INTENTS_PATH = ROOT / "ai_model" / "intents.json"
+FEEDBACK_PATH = ROOT / "data" / "user_feedback.json"
 
 model_data = joblib.load(MODEL_PATH)
-
 vectorizer = model_data["vectorizer"]
 pattern_vectors = model_data["pattern_vectors"]
 intent_tags = model_data["intent_tags"]
@@ -31,15 +32,21 @@ with open(INTENTS_PATH, "r", encoding="utf-8") as f:
     intents_data = json.load(f)
 
 responses = {}
-
 for intent in intents_data["intents"]:
     responses[intent["tag"]] = intent.get("responses", [])
 
-KNOWN_INTENTS = {
-    "greeting",
-    "reminder",
-    "planning"
-}
+FEDERATED_MODEL_PATH = ROOT / "models" / "federated_global_model.pt"
+
+federated_model = FederatedModel()
+federated_state = torch.load(
+    FEDERATED_MODEL_PATH,
+    map_location="cpu",
+    weights_only=True
+)
+federated_model.load_state_dict(federated_state)
+federated_model.eval()
+
+KNOWN_INTENTS = {"greeting", "reminder", "planning"}
 
 VALID_PREFERENCES = {
     "Balanced",
@@ -51,7 +58,6 @@ VALID_PREFERENCES = {
 
 
 def ask_ollama(user_message, preference="Balanced"):
-
     preference_instructions = {
         "Balanced": "Give a balanced and clear answer.",
         "Concise": "Give a short and concise answer.",
@@ -90,9 +96,7 @@ def ask_ollama(user_message, preference="Balanced"):
         )
 
         response.raise_for_status()
-
         data = response.json()
-
         return data["message"]["content"]
 
     except requests.exceptions.Timeout:
@@ -112,9 +116,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 def home():
-    return {
-        "message": "AI Assistant Backend is running"
-    }
+    return {"message": "AI Assistant Backend is running"}
 
 
 @app.get("/health")
@@ -123,13 +125,13 @@ def health():
         "status": "healthy",
         "ai_model": "loaded",
         "personalization": "loaded",
-        "ollama": "configured"
+        "ollama": "configured",
+        "federated_model": "loaded"
     }
 
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-
     user_message = request.message.strip()
     preference = request.preference
 
@@ -143,36 +145,22 @@ def chat(request: ChatRequest):
         preference = "Balanced"
 
     processed_text = preprocess_text(user_message)
-
     query_vector = vectorizer.transform([processed_text])
-
     similarities = query_vector @ pattern_vectors.T
 
     best_index = similarities.argmax()
-
     best_score = float(similarities[0, best_index])
-
     intent = intent_tags[best_index]
 
     if best_score >= 0.25 and intent in KNOWN_INTENTS:
-
         intent_responses = responses.get(intent, [])
 
         if intent_responses and preference == "Balanced":
             response = random.choice(intent_responses)
         else:
-            response = ask_ollama(
-                user_message,
-                preference
-            )
-
+            response = ask_ollama(user_message, preference)
     else:
-
-        response = ask_ollama(
-            user_message,
-            preference
-        )
-
+        response = ask_ollama(user_message, preference)
         intent = "general_qa"
 
     return {
@@ -185,10 +173,7 @@ def chat(request: ChatRequest):
 
 
 class FeedbackItem(BaseModel):
-    features: list[float] = Field(
-        min_length=8,
-        max_length=8
-    )
+    features: list[float] = Field(min_length=8, max_length=8)
     liked: int = Field(ge=0, le=1)
 
 
@@ -199,12 +184,77 @@ class PersonalizeRequest(BaseModel):
 
 @app.post("/personalize")
 def personalize_user(request: PersonalizeRequest):
-
     scores = personalize(
         [item.model_dump() for item in request.feedback],
         request.candidates
     )
 
+    return {"personalization_scores": scores}
+
+
+class FederatedPredictRequest(BaseModel):
+    features: list[float] = Field(min_length=8, max_length=8)
+
+
+@app.post("/federated-predict")
+def federated_predict(request: FederatedPredictRequest):
+    inputs = torch.tensor(
+        [request.features],
+        dtype=torch.float32
+    )
+
+    with torch.no_grad():
+        output = federated_model(inputs)
+        probabilities = torch.softmax(output, dim=1)
+        prediction = int(output.argmax(dim=1).item())
+
     return {
-        "personalization_scores": scores
+        "prediction": prediction,
+        "probabilities": probabilities.tolist()[0],
+        "model": "Federated Global Model"
+    }
+
+
+# USER FEEDBACK API
+
+class ChatFeedback(BaseModel):
+    message: str
+    response: str
+    preference: str
+    liked: int = Field(ge=0, le=1)
+
+
+@app.post("/feedback")
+def save_feedback(request: ChatFeedback):
+
+    FEEDBACK_PATH.parent.mkdir(exist_ok=True)
+
+    feedback_data = []
+
+    if FEEDBACK_PATH.exists():
+        try:
+            with open(FEEDBACK_PATH, "r", encoding="utf-8") as f:
+                feedback_data = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            feedback_data = []
+
+    feedback_data.append({
+        "message": request.message,
+        "response": request.response,
+        "preference": request.preference,
+        "liked": request.liked
+    })
+
+    with open(FEEDBACK_PATH, "w", encoding="utf-8") as f:
+        json.dump(
+            feedback_data,
+            f,
+            indent=4,
+            ensure_ascii=False
+        )
+
+    return {
+        "status": "success",
+        "message": "Feedback saved successfully",
+        "total_feedback": len(feedback_data)
     }
