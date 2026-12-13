@@ -1,0 +1,36 @@
+===== FEEDBACK ITEM SCHEMA =====
+{
+    "properties": {
+        "features": {
+            "items": {
+                "type": "number"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 8,
+            "title": "Features"
+        },
+        "liked": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Liked"
+        }
+    },
+    "type": "object",
+    "required": [
+        "features",
+        "liked"
+    ],
+    "title": "FeedbackItem"
+}
+
+===== FEDERATED PREDICTION TEST =====
+HTTP STATUS: 200
+RESPONSE: {"prediction":1,"probabilities":[0.4875914752483368,0.5124085545539856],"model":"Federated Global Model"}
+
+===== PERSONALIZATION ENDPOINT =====
+POST /personalize - required fields: feedback, candidates
+
+===== FEEDBACK ENDPOINT =====
+POST /feedback - required fields: message, response, preference, liked

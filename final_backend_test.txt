@@ -1,0 +1,39 @@
+===== BACKEND ROOT =====
+HTTP/1.1 200 OK
+date: Sat, 12 Dec 2026 17:37:58 GMT
+server: uvicorn
+content-length: 45
+content-type: application/json
+
+{"message":"AI Assistant Backend is running"}
+===== BACKEND HEALTH =====
+HTTP/1.1 200 OK
+date: Sat, 12 Dec 2026 17:37:58 GMT
+server: uvicorn
+content-length: 116
+content-type: application/json
+
+{"status":"healthy","ai_model":"loaded","personalization":"loaded","ollama":"configured","federated_model":"loaded"}
+===== OLLAMA STATUS =====
+{"models":[{"name":"qwen2.5:3b","model":"qwen2.5:3b","modified_at":"2026-11-16T15:22:55.7961799+05:30","size":1929912432,"digest":"357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b","details":{"parent_model":"","format":"gguf","family":"qwen2","families":["qwen2"],"parameter_size":"3.1B","quantization_level":"Q4_K_M","context_length":32768,"embedding_length":2048,"runner":"ggml"},"capabilities":["completion","tools"]}]}
+===== AI CHAT TEST =====
+{"user_message":"Explain Federated Learning in simple steps.","intent":"general_qa","confidence":0.0,"preference":"Balanced","response":"Federated Learning is a method of training machine learning models where data is split across different devices or locations. Here's a simple breakdown of how it works:\n\n1. **Data Distribution**: Instead of sending all the data to a central server for training, Federated Learning keeps the data locally on each device. This could be a smartphone, a server, or any device with a machine learning model to train.\n\n2. **Model Sharing and Training**: The devices send only the model parameters (not the data itself) to a central server. This server then aggregates these model parameters to create a better model. Each device contributes to the training process by sending only what it has learned about the data.\n\n3. **Parameter Aggregation**: After receiving model parameters from all the devices, the server combines these to create a new set of model parameters that all devices can use.\n\n4. **Model Updating**: Each device then uses these updated parameters to update its local model. The device then sends these updated parameters back to the server for the next round of model training.\n\n5. **Iterative Process**: This process continues for multiple rounds, with each iteration improving the model's accuracy without the need for sharing the actual data. This way, the privacy of the data remains intact, as only the model parameters are shared.\n\n6. **Security and Privacy**: Federated Learning is designed to protect the privacy of the data by not transmitting the actual data. Instead, only the model updates are sent and received, which makes it more secure than simply sending all the data.\n\n7. **Scalability and Efficiency**: Because the data is kept local, Federated Learning can be deployed more quickly and efficiently, especially in environments where data sovereignty is important or where the data is too large to transmit over a network.\n\nBy following these steps, Federated Learning allows for the training of complex models in a privacy-preserving manner, while still achieving high accuracy and efficiency."}
+===== API ROUTES =====
+/
+/health
+/chat
+/personalize
+/federated-predict
+/feedback
+/personalize-from-feedback
+
+===== MODEL FILES =====
+ Volume in drive C is Windows 10
+ Volume Serial Number is 8E16-3A50
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\models
+
+12/12/2026  08:03 PM             3,315 federated_global_model.pt
+12/12/2026  09:27 PM             3,821 preference_maml.pt
+               2 File(s)          7,136 bytes
+               0 Dir(s)  33,374,642,176 bytes free

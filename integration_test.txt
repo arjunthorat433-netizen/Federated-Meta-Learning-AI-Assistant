@@ -1,0 +1,102 @@
+===== BACKEND HEALTH =====
+{"status":"healthy","ai_model":"loaded","personalization":"loaded","ollama":"configured","federated_model":"loaded"}
+===== MAML PERSONALIZATION =====
+{"status":"success","recommended_preference":"Detailed","scores":{"Balanced":0.5175774693489075,"Concise":0.44027024507522583,"Detailed":0.583076536655426,"Step-by-step":0.5411578416824341,"Technical":0.5321245789527893},"feedback_count":6}
+===== SAVED FEEDBACK =====
+[
+    {
+        "message": "Explain federated learning",
+        "response": "Federated learning trains models across multiple devices.",
+        "preference": "Detailed",
+        "liked": 1
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Test response",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    }
+]
+===== FILE CHECK =====
+ Volume in drive C is Windows 10
+ Volume Serial Number is 8E16-3A50
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\personalization
+
+12/12/2026  10:07 PM               567 features.py
+               1 File(s)            567 bytes
+               0 Dir(s)  32,945,991,680 bytes free

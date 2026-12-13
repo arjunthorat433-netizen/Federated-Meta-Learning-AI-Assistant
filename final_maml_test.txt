@@ -1,0 +1,131 @@
+==========================================
+      STEP 2 MAML PERSONALIZATION TEST
+==========================================
+
+[1] PERSONALIZATION API TEST
+{"detail":[{"type":"missing","loc":["body","feedback"],"msg":"Field required","input":{"preference":"Detailed"}},{"type":"missing","loc":["body","candidates"],"msg":"Field required","input":{"preference":"Detailed"}}]}
+
+[2] FEEDBACK API TEST
+{"detail":[{"type":"missing","loc":["body","response"],"msg":"Field required","input":{"message":"Explain Federated Learning","preference":"Detailed","feedback":1}},{"type":"missing","loc":["body","liked"],"msg":"Field required","input":{"message":"Explain Federated Learning","preference":"Detailed","feedback":1}}]}
+
+[3] FEEDBACK DATA FILE
+[
+    {
+        "message": "Explain federated learning",
+        "response": "Federated learning trains models across multiple devices.",
+        "preference": "Detailed",
+        "liked": 1
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Good explanation",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    },
+    {
+        "message": "Explain federated learning",
+        "response": "Test response",
+        "preference": "Detailed",
+        "features": [
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+        ],
+        "liked": 0
+    }
+]
+
+[4] MAML RECOMMENDATION TEST
+{"status":"success","recommended_preference":"Detailed","scores":{"Balanced":0.5175774693489075,"Concise":0.44027024507522583,"Detailed":0.583076536655426,"Step-by-step":0.5411578416824341,"Technical":0.5321245789527893},"feedback_count":6}
+
+[5] PERSONALIZATION FILES
+ Volume in drive C is Windows 10
+ Volume Serial Number is 8E16-3A50
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\personalization
+
+12/12/2026  10:07 PM    <DIR>          .
+12/12/2026  11:09 PM    <DIR>          ..
+12/12/2026  10:07 PM               567 features.py
+11/16/2026  10:40 AM             1,905 service.py
+11/16/2026  10:40 AM                 0 __init__.py
+12/12/2026  10:42 PM    <DIR>          __pycache__
+               3 File(s)          2,472 bytes
+               3 Dir(s)  33,373,995,008 bytes free
+
+[6] MAML CHECKPOINT
+ Volume in drive C is Windows 10
+ Volume Serial Number is 8E16-3A50
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\models
+
+12/12/2026  09:27 PM             3,821 preference_maml.pt
+               1 File(s)          3,821 bytes
+               0 Dir(s)  33,373,995,008 bytes free
+
+==========================================
+      STEP 2 TEST COMPLETED
+==========================================

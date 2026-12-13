@@ -1,0 +1,80 @@
+===== PERSONALIZE REQUEST =====
+{
+    "properties": {
+        "feedback": {
+            "items": {
+                "$ref": "#/components/schemas/FeedbackItem"
+            },
+            "type": "array",
+            "title": "Feedback"
+        },
+        "candidates": {
+            "items": {
+                "items": {
+                    "type": "number"
+                },
+                "type": "array"
+            },
+            "type": "array",
+            "title": "Candidates"
+        }
+    },
+    "type": "object",
+    "required": [
+        "feedback",
+        "candidates"
+    ],
+    "title": "PersonalizeRequest"
+}
+
+===== CHAT FEEDBACK =====
+{
+    "properties": {
+        "message": {
+            "type": "string",
+            "title": "Message"
+        },
+        "response": {
+            "type": "string",
+            "title": "Response"
+        },
+        "preference": {
+            "type": "string",
+            "title": "Preference"
+        },
+        "liked": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Liked"
+        }
+    },
+    "type": "object",
+    "required": [
+        "message",
+        "response",
+        "preference",
+        "liked"
+    ],
+    "title": "ChatFeedback"
+}
+
+===== FEDERATED PREDICT REQUEST =====
+{
+    "properties": {
+        "features": {
+            "items": {
+                "type": "number"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 8,
+            "title": "Features"
+        }
+    },
+    "type": "object",
+    "required": [
+        "features"
+    ],
+    "title": "FederatedPredictRequest"
+}

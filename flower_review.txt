@@ -1,0 +1,252 @@
+===== PYPROJECT =====
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federated-meta-ai"
+version = "1.0.0"
+description = "Federated Meta Learning AI Assistant"
+license = "Apache-2.0"
+dependencies = [
+    "flwr==1.43.0",
+    "torch",
+    "numpy"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["federated_learning"]
+
+[tool.flwr.app]
+publisher = "local"
+
+[tool.flwr.app.components]
+serverapp = "federated_learning.server:app"
+clientapp = "federated_learning.client:app"
+
+[tool.flwr.app.config]
+num-server-rounds = 3
+fraction-train = 1.0
+fraction-evaluate = 1.0
+learning-rate = 0.01
+===== CLIENT.PY =====
+import torch
+
+from flwr.app import (
+    ArrayRecord,
+    Context,
+    Message,
+    MetricRecord,
+    RecordDict
+)
+
+from flwr.client import ClientApp
+
+from federated_learning.model import (
+    FederatedModel,
+    create_client_data,
+    train_model,
+    evaluate_model
+)
+
+
+app = ClientApp()
+
+
+@app.train()
+def train(msg: Message, context: Context):
+
+    client_id = int(context.node_config["partition-id"])
+
+    model = FederatedModel()
+
+    model.load_state_dict(
+        msg.content["arrays"].to_torch_state_dict()
+    )
+
+    x, y = create_client_data(client_id)
+
+    learning_rate = float(msg.content["config"]["lr"])
+
+    loss = train_model(
+        model,
+        x,
+        y,
+        epochs=2,
+        learning_rate=learning_rate
+    )
+
+    print(f"Client {client_id} training completed")
+
+    content = RecordDict({
+
+        "arrays": ArrayRecord(model.state_dict()),
+
+        "metrics": MetricRecord({
+            "train_loss": float(loss),
+            "num-examples": len(x)
+        })
+
+    })
+
+    return Message(content=content, reply_to=msg)
+
+
+@app.evaluate()
+def evaluate(msg: Message, context: Context):
+
+    client_id = int(context.node_config["partition-id"])
+
+    model = FederatedModel()
+
+    model.load_state_dict(
+        msg.content["arrays"].to_torch_state_dict()
+    )
+
+    x, y = create_client_data(client_id)
+
+    loss, accuracy = evaluate_model(model, x, y)
+
+    content = RecordDict({
+
+        "metrics": MetricRecord({
+            "eval_loss": float(loss),
+            "eval_accuracy": float(accuracy),
+            "num-examples": len(x)
+        })
+
+    })
+
+    return Message(content=content, reply_to=msg)
+===== MODEL.PY =====
+import torch
+import torch.nn as nn
+
+
+class FederatedModel(nn.Module):
+
+    def __init__(self):
+        super().__init__()
+
+        self.network = nn.Sequential(
+            nn.Linear(8, 16),
+            nn.ReLU(),
+            nn.Linear(16, 2)
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+def create_client_data(client_id, samples=100):
+
+    generator = torch.Generator().manual_seed(42 + client_id)
+
+    x = torch.randn(samples, 8, generator=generator)
+
+    offset = client_id * 0.3
+
+    y = ((x[:, 0] + x[:, 1] + offset) > 0).long()
+
+    return x, y
+
+
+def train_model(model, x, y, epochs=2, learning_rate=0.01):
+
+    optimizer = torch.optim.SGD(
+        model.parameters(),
+        lr=learning_rate
+    )
+
+    criterion = nn.CrossEntropyLoss()
+
+    model.train()
+
+    for _ in range(epochs):
+
+        optimizer.zero_grad()
+
+        output = model(x)
+
+        loss = criterion(output, y)
+
+        loss.backward()
+
+        optimizer.step()
+
+    return loss.item()
+
+
+def evaluate_model(model, x, y):
+
+    model.eval()
+
+    with torch.no_grad():
+
+        output = model(x)
+
+        loss = nn.CrossEntropyLoss()(output, y)
+
+        predictions = output.argmax(dim=1)
+
+        accuracy = (predictions == y).float().mean()
+
+    return loss.item(), accuracy.item()
+===== SERVER.PY =====
+from pathlib import Path
+
+import torch
+
+from flwr.app import ArrayRecord, ConfigRecord, Context
+
+from flwr.server import ServerApp
+
+from flwr.serverapp.strategy import FedAvg
+
+from federated_learning.model import FederatedModel
+
+
+app = ServerApp()
+
+
+@app.main()
+def main(grid, context: Context):
+
+    print("\nFEDERATED LEARNING SERVER STARTED")
+
+    num_rounds = context.run_config["num-server-rounds"]
+
+    learning_rate = context.run_config["learning-rate"]
+
+    model = FederatedModel()
+
+    initial_arrays = ArrayRecord(model.state_dict())
+
+    strategy = FedAvg(
+        fraction_train=1.0,
+        fraction_evaluate=1.0
+    )
+
+    result = strategy.start(
+        grid=grid,
+        initial_arrays=initial_arrays,
+        train_config=ConfigRecord({
+            "lr": learning_rate
+        }),
+        num_rounds=num_rounds
+    )
+
+    root = Path(__file__).resolve().parents[1]
+
+    model_path = root / "models" / "federated_global_model.pt"
+
+    model_path.parent.mkdir(exist_ok=True)
+
+    torch.save(
+        result.arrays.to_torch_state_dict(),
+        model_path
+    )
+
+    print("\nFEDERATED LEARNING COMPLETED")
+
+    print("Global model saved:", model_path)
