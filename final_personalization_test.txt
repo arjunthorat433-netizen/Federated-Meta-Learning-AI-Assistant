@@ -1,11 +1,1 @@
-===== TEST 1: FEEDBACK API =====
-HTTP: 200
-Response: {"status":"success","message":"Feedback saved successfully","total_feedback":7,"features":[0,1,1,0,0,0,0,0]}
-
-===== TEST 2: PERSONALIZE API =====
-HTTP: 200
-Response: {"personalization_scores":[0.4991048574447632,0.6081483364105225,0.566917359828949]}
-
-===== TEST 3: RECOMMENDATION =====
-HTTP: 200
-Response: {"status":"success","recommended_preference":"Detailed","scores":{"Balanced":0.5223242044448853,"Concise":0.44387465715408325,"Detailed":0.5898909568786621,"Step-by-step":0.546103298664093,"Technical":0.5368307828903198},"feedback_count":7}
+{"status":"success","recommended_preference":"Detailed","scores":{"Balanced":0.5223242044448853,"Concise":0.44387465715408325,"Detailed":0.5898909568786621,"Step-by-step":0.546103298664093,"Technical":0.5368307828903198},"feedback_count":7}
