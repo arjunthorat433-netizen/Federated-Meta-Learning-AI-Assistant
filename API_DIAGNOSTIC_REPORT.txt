@@ -1,0 +1,107 @@
+FEDERATED AI API DIAGNOSTIC REPORT
+
+
+ENDPOINT: /
+METHOD: GET
+SUMMARY: Home
+
+ENDPOINT: /health
+METHOD: GET
+SUMMARY: Health
+
+ENDPOINT: /chat
+METHOD: POST
+SUMMARY: Chat
+
+ENDPOINT: /personalize
+METHOD: POST
+SUMMARY: Personalize User
+
+ENDPOINT: /federated-predict
+METHOD: POST
+SUMMARY: Federated Predict
+
+ENDPOINT: /feedback
+METHOD: POST
+SUMMARY: Save Feedback
+
+ENDPOINT: /personalize-from-feedback
+METHOD: GET
+SUMMARY: Personalize From Feedback
+
+
+CHAT API SCHEMA
+{
+  "post": {
+    "summary": "Chat",
+    "operationId": "chat_chat_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ChatRequest"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+PERSONALIZATION API SCHEMA
+{
+  "post": {
+    "summary": "Personalize User",
+    "operationId": "personalize_user_personalize_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/PersonalizeRequest"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

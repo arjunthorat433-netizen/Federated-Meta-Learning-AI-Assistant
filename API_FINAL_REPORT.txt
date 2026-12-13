@@ -1,0 +1,147 @@
+FEDERATED AI API REPORT
+==================================================
+TOTAL ENDPOINTS: 7
+
+
+ROUTE: /
+METHOD: GET
+SUMMARY: Home
+
+ROUTE: /health
+METHOD: GET
+SUMMARY: Health
+
+ROUTE: /chat
+METHOD: POST
+SUMMARY: Chat
+
+ROUTE: /personalize
+METHOD: POST
+SUMMARY: Personalize User
+
+ROUTE: /federated-predict
+METHOD: POST
+SUMMARY: Federated Predict
+
+ROUTE: /feedback
+METHOD: POST
+SUMMARY: Save Feedback
+
+ROUTE: /personalize-from-feedback
+METHOD: GET
+SUMMARY: Personalize From Feedback
+
+
+CHAT SCHEMA
+{
+  "post": {
+    "summary": "Chat",
+    "operationId": "chat_chat_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ChatRequest"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+PERSONALIZATION SCHEMA
+{
+  "post": {
+    "summary": "Personalize User",
+    "operationId": "personalize_user_personalize_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/PersonalizeRequest"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+FEEDBACK SCHEMA
+{
+  "post": {
+    "summary": "Save Feedback",
+    "operationId": "save_feedback_feedback_post",
+    "requestBody": {
+      "content": {
+        "application/json": {
+          "schema": {
+            "$ref": "#/components/schemas/ChatFeedback"
+          }
+        }
+      },
+      "required": true
+    },
+    "responses": {
+      "200": {
+        "description": "Successful Response",
+        "content": {
+          "application/json": {
+            "schema": {}
+          }
+        }
+      },
+      "422": {
+        "description": "Validation Error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HTTPValidationError"
+            }
+          }
+        }
+      }
+    }
+  }
+}

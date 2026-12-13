@@ -1,0 +1,62 @@
+===== BRANCH =====
+main
+
+===== REMOTE =====
+origin	https://github.com/arjunthorat433-netizen/Federated-Meta-Learning-AI-Assistant.git (fetch)
+origin	https://github.com/arjunthorat433-netizen/Federated-Meta-Learning-AI-Assistant.git (push)
+
+===== STATUS =====
+ M backend/__pycache__/main.cpython-311.pyc
+?? api_schema.txt
+?? backend/main_backup.py
+?? backend_diagnostic.txt
+?? backup/
+?? experiments/train_maml_backup.py
+?? federated-meta-ai/federated_learning/.gitkeep
+?? final_api_test.txt
+?? final_backend_test.txt
+?? final_git_report.txt
+?? final_maml_test.txt
+?? final_personalization_test.txt
+?? flower_review.txt
+?? frontend/app_backup.py
+?? github_final_check.txt
+?? github_upload_inspection.txt
+?? integration_test.txt
+?? local.federated-meta-ai.1-0-0.df79b33c.fab
+?? onalizationfeatures.py
+?? supernode_help.txt
+
+===== DIFF =====
+ backend/__pycache__/main.cpython-311.pyc | Bin 8440 -> 14348 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+===== UNTRACKED FILES =====
+api_schema.txt
+backend/main_backup.py
+backend_diagnostic.txt
+backup/app.py.before_feedback
+backup/main.py.before_maml
+backup/service.py.before_maml
+experiments/train_maml_backup.py
+federated-meta-ai/federated_learning/.gitkeep
+final_api_test.txt
+final_backend_test.txt
+final_git_report.txt
+final_maml_test.txt
+final_personalization_test.txt
+flower_review.txt
+frontend/app_backup.py
+github_final_check.txt
+github_upload_inspection.txt
+integration_test.txt
+local.federated-meta-ai.1-0-0.df79b33c.fab
+onalizationfeatures.py
+supernode_help.txt
+
+===== MODEL FILE TRACKING =====
+.gitignore:5:*.pt	"models\\federated_global_model.pt"
+.gitignore:5:*.pt	"models\\preference_maml.pt"
+
+===== RECENT COMMIT =====
+ebeaf3d Add Flower federated learning implementation and integration report

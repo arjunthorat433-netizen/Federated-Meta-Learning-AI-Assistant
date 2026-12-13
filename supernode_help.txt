@@ -1,0 +1,83 @@
+usage: flower-supernode [-h] [-V] [--insecure] [--root-certificates ROOT_CERT]
+                        [--superlink SUPERLINK] [--max-retries MAX_RETRIES]
+                        [--max-wait-time MAX_WAIT_TIME]
+                        [--auth-supernode-private-key AUTH_SUPERNODE_PRIVATE_KEY]
+                        [--auth-supernode-public-key AUTH_SUPERNODE_PUBLIC_KEY]
+                        [--node-config NODE_CONFIG]
+                        [--isolation {subprocess,process}] [--host HOST]
+                        [--port PORT] [--ssl-certfile SSL_CERTFILE]
+                        [--ssl-keyfile SSL_KEYFILE]
+                        [--ssl-ca-certfile SSL_CA_CERTFILE]
+                        [--trusted-entities YAML_FILE]
+                        [--superexec-auth-secret-file SUPEREXEC_AUTH_SECRET_FILE]
+                        [--allow-runtime-dependency-installation]
+
+Start a Flower SuperNode
+
+options:
+  -h, --help            show this help message and exit
+  -V, --version         show program's version number and exit
+  --insecure            Run the client without HTTPS. By default, the client
+                        runs with HTTPS enabled. Use this flag only if you
+                        understand the risks.
+  --root-certificates ROOT_CERT
+                        Path to a PEM-encoded root CA certificate (or CA
+                        bundle) used to verify the server's TLS certificate.
+                        This is not a client certificate for mTLS.
+  --superlink SUPERLINK
+                        SuperLink Fleet API address as host:port (IPv4, IPv6,
+                        or a domain name), without a URL prefix. HTTPS is
+                        enabled by default.
+  --max-retries MAX_RETRIES
+                        The maximum number of times the client will try to
+                        reconnect to theSuperLink before giving up in case of
+                        a connection error. By default,it is set to None,
+                        meaning there is no limit to the number of tries.
+  --max-wait-time MAX_WAIT_TIME
+                        The maximum duration before the client stops trying
+                        toconnect to the SuperLink in case of connection
+                        error. By default, itis set to None, meaning there is
+                        no limit to the total time.
+  --auth-supernode-private-key AUTH_SUPERNODE_PRIVATE_KEY
+                        Path to the SuperNode's private key to enable
+                        authentication.
+  --auth-supernode-public-key AUTH_SUPERNODE_PUBLIC_KEY
+                        This argument is deprecated and will be removed in a
+                        future release.
+  --node-config NODE_CONFIG
+                        A space separated list of key/value pairs (separated
+                        by `=`) to configure the SuperNode. E.g. --node-config
+                        'key1="value1" partition-id=0 num-partitions=100'
+  --isolation {subprocess,process}
+                        Isolation mode when running a `ClientApp`
+                        (`subprocess` by default, possible values:
+                        `subprocess`, `process`). Use `subprocess` to
+                        configure SuperNode to run a `ClientApp` in a
+                        subprocess. Use `process` to indicate that a separate
+                        independent process gets created outside of SuperNode.
+  --host HOST           Host for the Runtime HTTP API (default: 127.0.0.1).
+  --port PORT           Port for the Runtime HTTP API (default: 9094).
+  --ssl-certfile SSL_CERTFILE
+                        Runtime API server TLS certificate file (as a path
+                        str) to create a secure connection. The certificate
+                        must include SANs for the Runtime API address used by
+                        SuperExec.
+  --ssl-keyfile SSL_KEYFILE
+                        Runtime API server TLS private key file (as a path
+                        str) to create a secure connection.
+  --ssl-ca-certfile SSL_CA_CERTFILE
+                        Path to the PEM-encoded CA certificate file used by
+                        SuperExec to verify the Runtime API server
+                        certificate. This is not a client certificate for
+                        mTLS.
+  --trusted-entities YAML_FILE
+                        Path to a YAML file defining trusted entities. The
+                        file must map public key IDs to public keys. Example:
+                        { fpk_UUID1: 'ssh-ed25519 <key1> [comment1]',
+                        fpk_UUID2: 'ssh-ed25519 <key2> [comment2]' }
+  --superexec-auth-secret-file SUPEREXEC_AUTH_SECRET_FILE
+                        Path to a file containing the SuperExec shared secret.
+                        The file is read as exact raw bytes.
+  --allow-runtime-dependency-installation
+                        Allow runtime installation of app dependencies via `uv
+                        sync`.

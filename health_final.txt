@@ -1,0 +1,1 @@
+{"status":"healthy","ai_model":"loaded","personalization":"loaded","ollama":"configured","federated_model":"loaded"}

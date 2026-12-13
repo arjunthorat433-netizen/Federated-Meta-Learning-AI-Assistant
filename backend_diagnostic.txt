@@ -1,0 +1,30 @@
+BACKEND DIAGNOSTIC REPORT 
+========================= 
+ 
+BACKEND MAIN.PY REFERENCES 
+23:from federated_learning.model import FederatedModel
+47:FEDERATED_MODEL_PATH = ROOT / "models" / "federated_global_model.pt"
+49:federated_model = FederatedModel()
+51:federated_state = torch.load(
+52:    FEDERATED_MODEL_PATH,
+57:federated_model.load_state_dict(federated_state)
+58:federated_model.eval()
+144:        "federated_model": "loaded"
+233:        output = federated_model(inputs)
+ 
+PERSONALIZATION SERVICE REFERENCES 
+ 
+FILE INFORMATION 
+ Volume in drive C is Windows 10
+ Volume Serial Number is 8E16-3A50
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\backend
+
+12/12/2026  10:08 PM             9,109 main.py
+               1 File(s)          9,109 bytes
+
+ Directory of C:\Users\Administrator\Federated-Meta-Learning-AI-Assistant\personalization
+
+11/16/2026  10:40 AM             1,905 service.py
+               1 File(s)          1,905 bytes
+               0 Dir(s)  36,332,797,952 bytes free

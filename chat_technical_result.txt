@@ -1,0 +1,1 @@
+{"user_message":"Explain federated learning and how multiple clients train a shared model","intent":"greeting","confidence":0.7071067811865475,"preference":"Balanced","response":"Hello! How can I help you today?"}

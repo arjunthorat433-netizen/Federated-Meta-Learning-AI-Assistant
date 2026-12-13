@@ -1,0 +1,87 @@
+
+============================================================
+SCHEMA: ChatFeedback
+============================================================
+{
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "response": {
+      "type": "string",
+      "title": "Response"
+    },
+    "preference": {
+      "type": "string",
+      "title": "Preference"
+    },
+    "liked": {
+      "type": "integer",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Liked"
+    }
+  },
+  "type": "object",
+  "required": [
+    "message",
+    "response",
+    "preference",
+    "liked"
+  ],
+  "title": "ChatFeedback"
+}
+
+============================================================
+SCHEMA: ChatRequest
+============================================================
+{
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "preference": {
+      "type": "string",
+      "title": "Preference",
+      "default": "Balanced"
+    }
+  },
+  "type": "object",
+  "required": [
+    "message"
+  ],
+  "title": "ChatRequest"
+}
+
+============================================================
+SCHEMA: PersonalizeRequest
+============================================================
+{
+  "properties": {
+    "feedback": {
+      "items": {
+        "$ref": "#/components/schemas/FeedbackItem"
+      },
+      "type": "array",
+      "title": "Feedback"
+    },
+    "candidates": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "type": "array",
+      "title": "Candidates"
+    }
+  },
+  "type": "object",
+  "required": [
+    "feedback",
+    "candidates"
+  ],
+  "title": "PersonalizeRequest"
+}

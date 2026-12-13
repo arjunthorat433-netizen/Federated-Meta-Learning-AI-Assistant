@@ -1,0 +1,100 @@
+FEEDBACK ITEM: {
+  "properties": {
+    "features": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 8,
+      "title": "Features"
+    },
+    "liked": {
+      "type": "integer",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Liked"
+    }
+  },
+  "type": "object",
+  "required": [
+    "features",
+    "liked"
+  ],
+  "title": "FeedbackItem"
+}
+FEDERATED SCHEMAS:
+FederatedPredictRequest {
+  "properties": {
+    "features": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 8,
+      "title": "Features"
+    }
+  },
+  "type": "object",
+  "required": [
+    "features"
+  ],
+  "title": "FederatedPredictRequest"
+}
+FEEDBACK SCHEMAS:
+ChatFeedback {
+  "properties": {
+    "message": {
+      "type": "string",
+      "title": "Message"
+    },
+    "response": {
+      "type": "string",
+      "title": "Response"
+    },
+    "preference": {
+      "type": "string",
+      "title": "Preference"
+    },
+    "liked": {
+      "type": "integer",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Liked"
+    }
+  },
+  "type": "object",
+  "required": [
+    "message",
+    "response",
+    "preference",
+    "liked"
+  ],
+  "title": "ChatFeedback"
+}
+FeedbackItem {
+  "properties": {
+    "features": {
+      "items": {
+        "type": "number"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "minItems": 8,
+      "title": "Features"
+    },
+    "liked": {
+      "type": "integer",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Liked"
+    }
+  },
+  "type": "object",
+  "required": [
+    "features",
+    "liked"
+  ],
+  "title": "FeedbackItem"
+}
